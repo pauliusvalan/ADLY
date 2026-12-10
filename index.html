@@ -4,39 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ADLY ad compliance check</title>
-<meta name="claude:search" content="An ad compliance checker where creators upload an ad, campaign text, image or video, pick target countries and get a red, yellow or green light per country with feedback on what to fix and what is fine. A company review queue lets reviewers send ads back or approve and post them once every light is green. Pale lime and mauve-brown interface with olive accents and traffic-light signals, like a pre-flight checklist for marketing legal review.">
+<meta name="claude:search" content="An ad compliance checker where creators upload an ad, campaign text, image or video, pick target countries and get a red, yellow or green light per country with feedback on what to fix and what is fine. A company review queue lets reviewers send ads back or approve and post them once every light is green. Editorial SaaS look: deep mauve hero with large serif headlines and floating product cards, warm cream sections, rounded cards and pill buttons in a mauve, olive and lime palette, with traffic-light signals.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap">
 <style>
-/* VOICE: calm, exact, a compliance instrument; plain sentences that say what to fix.
+/* VOICE: calm, premium, exact; plain sentences that say what to fix (after aspire.io's editorial SaaS feel).
    IDEA: a traffic signal at a border checkpoint: each country is a lane with its own light.
-   PICTURE: the live result panel: one large signal plus a lane per country with its lamp and findings.
-   COLOUR and TYPE: pale lime ground, mauve-brown chrome, olive accents; signal red/amber/green kept only for verdicts; Geist.
-   LAYOUT: top bar with role switch; form column beside the result panel; stacks under 900px. */
-:root{color-scheme:light dark;--bg:light-dark(#eef4d4,#1d181a);--card:light-dark(#fbfdf3,#282124);--ink:light-dark(#2e2428,#f1f5e1);--mute:light-dark(#756D54,#bdb59a);--line:light-dark(#d3dbab,#453a3f);--soft:light-dark(#f4f8e2,#231d20);
---pri:light-dark(#6D545D,#ABB557);--onpri:light-dark(#ffffff,#1d181a);--hd:#6D545D;--lime:#D3E28D;--olive:#8B9556;
---red:#e0342d;--amb:#f0a000;--grn:#1f9d55;--off:light-dark(#d3dbab,#453a3f);--acc:light-dark(#8B9556,#D3E28D)}
+   PICTURE: dark hero with floating product cards showing lanes lighting up; below, the live result panel.
+   COLOUR and TYPE: deep mauve hero, warm cream ground, palette #6D545D/#756D54/#8B9556/#ABB557/#D3E28D; signal lights stay red/amber/green. Playfair Display headings with an italic line, Inter body.
+   LAYOUT: hero (nav, headline, floating cards, law strip); cream section with form beside results; dark footer. */
+:root{color-scheme:light dark;--bg:light-dark(#F4F1E8,#171315);--card:light-dark(#FFFDF8,#221c1f);--ink:light-dark(#2b2226,#F1EDE4);--mute:light-dark(#756D54,#bcb39b);--line:light-dark(#E4DECF,#3a3034);--soft:light-dark(#F8F5EE,#1c1719);
+--pri:light-dark(#6D545D,#D3E28D);--onpri:light-dark(#ffffff,#2b2226);--deep:#2b2226;--cream:#F4F1E8;--hd:#6D545D;--lime:#D3E28D;--lime2:#ABB557;--olive:#8B9556;--brown:#756D54;
+--red:#e0342d;--amb:#f0a000;--grn:#1f9d55;--off:light-dark(#E4DECF,#3a3034);--acc:light-dark(#8B9556,#D3E28D);--shadow:0 1px 2px rgb(43 34 38/.06),0 8px 24px rgb(43 34 38/.07)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance;font-weight:600}
-h1{font-size:clamp(26px,3.4vw,40px)}h2{font-size:20px}h3{font-size:16px}
+h1,.serif{font-family:'Playfair Display',Georgia,serif;font-weight:400;letter-spacing:-.01em}
+h1{font-size:clamp(38px,5.2vw,64px);line-height:1.08}h1 em,.serif em{font-style:italic}
+h2{font-size:20px}h2.serif{font-size:clamp(30px,3.4vw,44px);line-height:1.1}h3{font-size:16px}
 button,input,select,textarea{font:inherit;color:inherit}
-.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px max(4vw,16px);background:var(--hd);color:#fff;border-bottom:4px solid var(--olive)}
-.logo{display:flex;gap:10px;align-items:center;font-weight:600;font-size:20px;letter-spacing:.02em}
-.logo i{display:inline-flex;flex-direction:column;gap:3px;background:#000;padding:4px;border-radius:6px}
+.hero{background:var(--deep);color:var(--cream);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:auto -10% -40% 40%;height:90%;background:radial-gradient(closest-side,rgb(139 149 86/.35),transparent);pointer-events:none}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:18px max(4vw,16px);max-width:1320px;margin:0 auto;position:relative}
+.logo{display:flex;gap:10px;align-items:center;font-weight:600;font-size:22px;letter-spacing:-.01em}
+.logo i{display:inline-flex;flex-direction:column;gap:3px;background:#120e10;padding:4px;border-radius:6px}
 .logo i b{width:8px;height:8px;border-radius:50%}
-.tabs{display:flex;gap:4px;background:rgb(0 0 0/.18);padding:4px;border-radius:10px;margin-inline-start:auto}
-.tabs button{border:0;background:none;color:inherit;padding:10px 16px;border-radius:7px;cursor:pointer;min-height:44px}
-.tabs button[aria-selected=true]{background:var(--lime);color:#2e2428;font-weight:600}
+.tabs{display:flex;gap:4px;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.12);padding:4px;border-radius:999px;margin-inline-start:auto}
+.tabs button{border:0;background:none;color:inherit;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--cream);color:var(--deep);font-weight:500}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:clamp(28px,5vw,72px) max(4vw,16px) clamp(28px,4vw,48px);max-width:1320px;margin:0 auto;position:relative}
+.hgrid p.lead{color:rgb(244 241 232/.78);font-size:18px;max-width:46ch;margin:18px 0 28px}
+.hgrid .row{margin-top:0}
+.stats.h{margin-top:22px}.hero .stats{color:rgb(244 241 232/.7)}.hero .stats b{color:var(--cream);font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:400}
+.btn.cream{background:var(--cream);color:var(--deep);border-color:var(--cream)}
+.btn.line{background:none;color:var(--cream);border-color:rgb(244 241 232/.5)}
+.btn.line:hover{border-color:var(--cream)}
+.float{position:relative;height:380px}
+.fc{position:absolute;background:#3a2e33;border:1px solid rgb(255 255 255/.08);border-radius:16px;box-shadow:0 24px 48px rgb(0 0 0/.35);color:var(--cream);font-size:13px}
+.fc.ad{left:4%;top:6%;width:44%;padding:10px}
+.fc.ad .ph{height:200px;border-radius:10px;background:linear-gradient(160deg,#D3E28D,#ABB557 40%,#8B9556 70%,#6D545D);position:relative}
+.fc.ad .ph::after{content:"";position:absolute;left:50%;top:50%;translate:-40% -50%;border:14px solid transparent;border-left:22px solid rgb(255 255 255/.9)}
+.fc.ad p{margin:8px 2px 0;opacity:.85}
+.fc.lanes{right:2%;top:16%;width:54%;padding:14px;background:var(--cream);color:var(--deep)}
+.fc.lanes h5{margin:0 0 8px;font-size:13px;font-weight:600}
+.fc.lanes div{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #E4DECF}
+.fc.lanes span:last-child{margin-inline-start:auto;color:var(--brown);white-space:nowrap}
+.fc.pill{left:0;bottom:12%;padding:9px 14px;border-radius:999px;background:#2b2226;display:flex;gap:8px;align-items:center}
+.fc.ok{right:6%;bottom:6%;padding:10px 16px;border-radius:999px;background:var(--lime);color:var(--deep);font-weight:600}
+.strip{border-top:1px solid rgb(255 255 255/.1);max-width:1320px;margin:0 auto;padding:18px max(4vw,16px) 26px;position:relative;text-align:center}
+.strip p{margin:0 0 12px;font-size:14px;color:rgb(244 241 232/.7)}
+.laws{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;font-family:'Playfair Display',Georgia,serif;font-size:20px;color:rgb(244 241 232/.55)}
+.sechead{margin-bottom:24px}.sechead p{color:var(--mute);margin:8px 0 0;max-width:62ch}
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
 .intro{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;margin-bottom:22px}
 .intro p{margin:0;color:var(--mute);max-width:62ch}
 .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,24px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:clamp(16px,2vw,24px)}
 label.f{display:block;font-weight:500;margin:16px 0 6px}label.f:first-child{margin-top:0}
 .hint{color:var(--mute);font-size:14px;font-weight:400}
-input[type=text],textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--soft);font-size:16px}
+input[type=text],textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:16px}
 textarea{min-height:110px;resize:vertical}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;background:var(--soft);display:grid;gap:8px;place-items:center}
@@ -51,7 +78,7 @@ textarea{min-height:110px;resize:vertical}
 .checks label{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}
 .checks input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--pri)}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.btn{border:1px solid var(--pri);background:var(--pri);color:var(--onpri);padding:11px 18px;border-radius:10px;cursor:pointer;min-height:44px;font-weight:500}
+.btn{text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--pri);background:var(--pri);color:var(--onpri);padding:11px 22px;border-radius:999px;cursor:pointer;min-height:44px;font-weight:500}
 .btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
 .btn.ghost:hover{border-color:var(--olive)}
 .btn.go{background:var(--grn);border-color:var(--grn);color:#fff}
@@ -63,7 +90,7 @@ textarea{min-height:110px;resize:vertical}
 .pole.sm{padding:5px;gap:4px;border-radius:8px}.pole.sm b{width:12px;height:12px}
 .pole.h{flex-direction:row}
 .pole b.r{background:var(--red);box-shadow:0 0 14px var(--red)}.pole b.y{background:var(--amb);box-shadow:0 0 14px var(--amb)}.pole b.g{background:var(--grn);box-shadow:0 0 14px var(--grn)}
-.verdict{font-size:clamp(22px,2.6vw,30px);font-weight:600;line-height:1.1}
+.verdict{font-family:'Playfair Display',Georgia,serif;font-size:clamp(26px,3vw,36px);font-weight:400;line-height:1.1}
 .sub{color:var(--mute);margin:4px 0 0}
 .lane{border-bottom:1px solid var(--line)}.lane:last-child{border:0}
 .lane summary{display:flex;gap:12px;align-items:center;padding:13px 2px;cursor:pointer;list-style:none;min-height:44px}
@@ -83,7 +110,7 @@ textarea{min-height:110px;resize:vertical}
 .s-review{background:color-mix(in srgb,var(--amb) 20%,transparent);color:light-dark(#8a5a00,var(--amb))}
 .s-posted{background:var(--pri);color:var(--onpri)}
 .list{display:grid;gap:10px}
-.qi{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;text-align:start;width:100%}
+.qi{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);background:var(--card);cursor:pointer;text-align:start;width:100%}
 .qi[aria-current=true]{border-color:var(--olive);box-shadow:0 0 0 2px var(--olive)}
 .th{width:64px;height:64px;border-radius:8px;background:var(--soft);object-fit:cover;display:grid;place-items:center;color:var(--mute);font-size:12px;overflow:hidden}
 .qi .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -99,26 +126,53 @@ textarea{min-height:110px;resize:vertical}
 .spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--olive);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
-.foot{color:var(--mute);font-size:13px;text-align:center;padding:10px 16px 30px}
+.foot{background:var(--deep);color:rgb(244 241 232/.7);font-size:14px;text-align:center;padding:36px 16px;margin:24px 0 0}
+.foot b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:24px;color:var(--cream);margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--hd);color:#fff;padding:12px 18px;border-radius:10px;font-weight:500;z-index:9;max-width:90vw}
 [hidden]{display:none!important}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.tabs{margin-inline-start:0;width:100%}.tabs button{flex:1}}
+@media(max-width:900px){.grid,.hgrid{grid-template-columns:minmax(0,1fr)}.float{height:340px}.tabs{margin-inline-start:0;width:100%}.tabs button{flex:1}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="logo"><i aria-hidden="true"><b style="background:var(--red)"></b><b style="background:var(--amb)"></b><b style="background:var(--grn)"></b></i>ADLY</div>
-  <div class="tabs" role="tablist">
-    <button role="tab" id="tab-creator" aria-selected="true">Creator: submit an ad</button>
-    <button role="tab" id="tab-company" aria-selected="false">Company: review queue</button>
+<header class="hero">
+  <nav class="top">
+    <div class="logo"><i aria-hidden="true"><b style="background:var(--red)"></b><b style="background:var(--amb)"></b><b style="background:var(--grn)"></b></i>ADLY</div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-creator" aria-selected="true">For creators</button>
+      <button role="tab" id="tab-company" aria-selected="false">For companies</button>
+    </div>
+  </nav>
+  <div class="hgrid">
+    <div id="h-creator">
+      <h1>Is your ad legal<br><em>where it will run?</em></h1>
+      <p class="lead">Upload an ad, campaign or video. Every country gets a red, yellow or green light with what to fix and what already passes. All green goes straight to the company to approve and post.</p>
+      <div class="row"><a class="btn cream" href="#check" id="goCheck">Check an ad</a><button class="btn line" type="button" id="heroExample">See an example</button></div>
+    </div>
+    <div id="h-company" hidden>
+      <h1>Approve ads with<br><em>every light green.</em></h1>
+      <p class="lead">Every ad that reaches you has already been checked against the rules of each country it will run in. Send it back with a note, or approve and post it.</p>
+      <div class="stats h" id="stats"></div>
+    </div>
+    <div class="float" aria-hidden="true">
+      <div class="fc ad"><div class="ph"></div><p>Summer launch · @mila.daily</p></div>
+      <div class="fc lanes"><h5>Country check</h5>
+        <div><span class="dot red"></span><span>Lithuania</span><span>Add “Reklama”</span></div>
+        <div><span class="dot yellow"></span><span>France</span><span>Retouch label</span></div>
+        <div><span class="dot green"></span><span>Germany</span><span>Ready</span></div>
+        <div><span class="dot green"></span><span>United States</span><span>Ready</span></div></div>
+      <div class="fc pill"><span class="dot" style="background:var(--lime)"></span>AI reviewed 3 video frames</div>
+      <div class="fc ok">Approve and post</div>
+    </div>
   </div>
+  <div class="strip"><p>Checks against the rules marketers trip over most</p>
+    <div class="laws"><span>EU UCPD</span><span>AI Act</span><span>Loi Evin</span><span>CAP Code</span><span>FTC Guides</span><span>MiCA</span><span>Green Claims</span></div></div>
 </header>
 
 <main>
 <section class="band" id="v-creator">
-  <div class="intro">
-    <h1>Is your ad legal where it will run?</h1>
-    <p>Upload the ad, paste its text, choose the countries. Each country gets a red, yellow or green light with what to fix and what already passes. All green goes to the company for approval and posting.</p>
+  <div class="sechead" id="check">
+    <h2 class="serif">Check an ad <em>in a minute.</em></h2>
+    <p>Paste everything the viewer reads or hears, add the image or video, and choose where it will run.</p>
   </div>
   <div class="grid">
     <form class="card" id="form" novalidate>
@@ -169,9 +223,9 @@ textarea{min-height:110px;resize:vertical}
 </section>
 
 <section class="band" id="v-company" hidden>
-  <div class="intro">
-    <h1>Review queue</h1>
-    <div class="stats" id="stats"></div>
+  <div class="sechead">
+    <h2 class="serif">Review queue</h2>
+    <p>Ads ready for approval come first. Approval unlocks only when every country is green.</p>
   </div>
   <div class="grid">
     <div>
@@ -182,7 +236,7 @@ textarea{min-height:110px;resize:vertical}
   </div>
 </section>
 </main>
-<p class="foot">ADLY is an automated pre-check against common advertising rules. It is not legal advice; have a lawyer confirm high-risk campaigns.</p>
+<footer class="foot"><b>ADLY</b>An automated pre-check against common advertising rules. It is not legal advice; have a lawyer confirm high-risk campaigns.</footer>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -567,17 +621,19 @@ function renderAll(){ renderResult(); renderMine(); renderQueue(); if ($('#v-com
 /* ---------- tabs ---------- */
 function show(view){
   const c = view==='company';
-  $('#v-creator').hidden = c; $('#v-company').hidden = !c;
+  $('#v-creator').hidden = c; $('#v-company').hidden = !c; $('#h-creator').hidden = c; $('#h-company').hidden = !c;
   $('#tab-creator').setAttribute('aria-selected', !c); $('#tab-company').setAttribute('aria-selected', c);
   if (c) { renderQueue(); renderDetail(); }
-  if (location.hash !== '#'+view) history.replaceState(null,'','#'+view);
+  const h = c ? '#for-companies' : '#for-creators'; if (location.hash !== h) history.replaceState(null,'',h);
 }
+$('#heroExample').onclick = () => { $('#example').click(); $('#check').scrollIntoView({behavior:'smooth'}); };
+$('#goCheck').onclick = e => { e.preventDefault(); $('#check').scrollIntoView({behavior:'smooth'}); $('#title').focus({preventScroll:true}); };
 $('#tab-creator').onclick = () => show('creator'); $('#tab-company').onclick = () => show('company');
-window.addEventListener('hashchange', () => show(location.hash==='#company'?'company':'creator'));
+window.addEventListener('hashchange', () => show(/company/.test(location.hash)?'company':'creator'));
 
 let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3200); }
 
-show(location.hash==='#company'?'company':'creator'); renderAll();
+show(/company/.test(location.hash)?'company':'creator'); renderAll();
 
 /* ---------- hosted capabilities ---------- */
 if (window.claude?.use){
