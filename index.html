@@ -126,6 +126,9 @@ textarea{min-height:110px;resize:vertical}
 .spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--olive);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.qbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.btn.sm{min-height:40px;padding:8px 16px;font-size:14px}
+.toast{display:flex;gap:14px;align-items:center}.toast button{border:0;background:var(--lime);color:var(--deep);font:inherit;font-weight:600;padding:6px 14px;border-radius:999px;cursor:pointer;min-height:36px}
 .foot{background:var(--deep);color:rgb(244 241 232/.7);font-size:14px;text-align:center;padding:36px 16px;margin:24px 0 0}
 .foot b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:24px;color:var(--cream);margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--hd);color:#fff;padding:12px 18px;border-radius:10px;font-weight:500;z-index:9;max-width:90vw}
@@ -229,7 +232,7 @@ textarea{min-height:110px;resize:vertical}
   </div>
   <div class="grid">
     <div>
-      <div class="chips" id="filter" style="margin-bottom:14px"></div>
+      <div class="qbar"><div class="chips" id="filter"></div><button class="btn stop sm" type="button" id="clearJudged" hidden>Remove judged</button></div>
       <div class="list" id="queue"></div>
     </div>
     <div class="card" id="detail"></div>
@@ -436,6 +439,18 @@ async function saveAd(ad){
   else saveLocal();
   renderAll();
 }
+const JUDGED = ['posted','review'];
+async function removeAds(ids){
+  const gone = ads.filter(a => ids.includes(a.id));
+  if (!gone.length) return;
+  ads = ads.filter(a => !ids.includes(a.id));
+  if (ids.includes(sel)) sel = null;
+  if (current && ids.includes(current.id)) { current = null; if (editing && ids.includes(editing)) clearForm(); }
+  if (db) { for (const id of ids) { try { await db.collection('ads').doc(id).delete(); } catch(e) { toast('Could not remove from shared storage: '+(e.message||e)); } } }
+  else saveLocal();
+  renderAll(); renderDetail();
+  toast(gone.length===1 ? 'Removed “'+gone[0].title+'”.' : 'Removed '+gone.length+' judged submissions.', ['Undo', async () => { for (const a of gone) await saveAd(a); renderDetail(); toast('Restored.'); }]);
+}
 loadLocal();
 
 /* ---------- media handling ---------- */
@@ -598,6 +613,9 @@ function renderQueue(){
   $('#stats').innerHTML = '<span><b>'+n('ready')+'</b>ready</span><span><b>'+n('fix')+'</b>need fixes</span><span><b>'+n('review')+'</b>sent back</span><span><b>'+n('posted')+'</b>posted</span>';
   $('#filter').innerHTML = FILTERS.map(([k,l]) => '<label class="chip"><input type="radio" name="flt" value="'+k+'"'+(filter===k?' checked':'')+'><span>'+l+'</span></label>').join('');
   $('#filter').querySelectorAll('input').forEach(i => i.onchange = () => { filter = i.value; renderQueue(); });
+  const judged = ads.filter(a => JUDGED.includes(a.status));
+  const cb = $('#clearJudged'); cb.hidden = !judged.length; cb.textContent = 'Remove judged ('+judged.length+')';
+  cb.onclick = () => { if (cb.dataset.arm) { delete cb.dataset.arm; removeAds(judged.map(a => a.id)); } else { cb.dataset.arm = '1'; cb.textContent = 'Remove '+judged.length+' posted or sent-back ads?'; setTimeout(() => { if (cb.dataset.arm) { delete cb.dataset.arm; renderQueue(); } }, 4000); } };
   const list = ads.filter(a => filter==='all' || a.status===filter).sort((a,b) => (a.status==='ready'?-1:0)-(b.status==='ready'?-1:0) || b.updated-a.updated);
   $('#queue').innerHTML = list.length ? list.map(a => card(a, sel===a.id)).join('') : '<p class="sub">No ads here yet. Submit one from the Creator tab.</p>';
   $('#queue').querySelectorAll('.qi').forEach(b => b.onclick = () => { sel = b.dataset.id; renderQueue(); renderDetail(); });
@@ -608,13 +626,15 @@ function renderDetail(){
   const green = overall(ad)==='green';
   el.innerHTML = (ad.thumb?'<div class="media" style="margin-bottom:16px"><img alt="Ad preview" src="'+esc(ad.thumb)+'"></div>':'')+
     (ad.copy?'<div class="note" style="margin:0 0 16px;white-space:pre-wrap">'+esc(ad.copy)+'</div>':'')+summaryBlock(ad)+
-    (ad.status==='posted' ? '<p class="sub" style="margin-top:14px">Posted on '+esc(new Date(ad.posted).toLocaleString())+'.</p>' :
+    (JUDGED.includes(ad.status) ? '<div class="row"><button class="btn stop" id="remove">Remove submission</button></div><p class="hint">'+(ad.status==='posted'?'Posted on '+esc(new Date(ad.posted).toLocaleString())+'. ':'Sent back to the creator. ')+'Removing deletes it for everyone; you can undo right after.</p>' : '')+
+    (ad.status==='posted' ? '' :
     '<label class="f" for="rnote">Note to the creator</label><textarea id="rnote" placeholder="What should they change?">'+esc(ad.note)+'</textarea>'+
     '<div class="row"><button class="btn go" id="approve"'+(green?'':' disabled')+'>Approve and post</button><button class="btn stop" id="back">Send back with note</button>'+
     (sample?'<button class="btn ghost" id="rerun">Re-run AI review</button>':'')+'</div>'+(green?'':'<p class="hint">Approval unlocks when every country is green.</p>'));
   const a = $('#approve'); if (a) a.onclick = async () => { ad.status='posted'; ad.posted=Date.now(); ad.note=$('#rnote').value.trim(); await saveAd(ad); renderDetail(); toast('Approved and posted.'); };
   const b = $('#back'); if (b) b.onclick = async () => { const n = $('#rnote').value.trim(); if (!n) { toast('Write a note so the creator knows what to fix.'); return; } ad.note=n; ad.status='review'; await saveAd(ad); renderDetail(); toast('Sent back to the creator.'); };
   const r = $('#rerun'); if (r) r.onclick = () => runAI(ad, []);
+  const x = $('#remove'); if (x) x.onclick = () => removeAds([ad.id]);
 }
 function renderAll(){ renderResult(); renderMine(); renderQueue(); if ($('#v-company').hidden===false) renderDetail(); }
 
@@ -631,7 +651,11 @@ $('#goCheck').onclick = e => { e.preventDefault(); $('#check').scrollIntoView({b
 $('#tab-creator').onclick = () => show('creator'); $('#tab-company').onclick = () => show('company');
 window.addEventListener('hashchange', () => show(/company/.test(location.hash)?'company':'creator'));
 
-let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3200); }
+let tt; function toast(m, action){
+  const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt);
+  if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action[0]; b.onclick = () => { t.hidden = true; action[1](); }; t.append(b); }
+  tt = setTimeout(() => t.hidden = true, action ? 7000 : 3200);
+}
 
 show(/company/.test(location.hash)?'company':'creator'); renderAll();
 
