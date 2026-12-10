@@ -218,7 +218,7 @@ textarea{min-height:110px;resize:vertical}
       <div class="card" id="result" aria-live="polite"></div>
       <div class="card" style="margin-top:22px">
         <h2>My submissions</h2>
-        <p class="sub">Open one to see the company's notes, fix it and resubmit.</p>
+        <p class="sub">Only you can see these. Open one to see the review notes, fix it and resubmit.</p>
         <div class="list" id="mine" style="margin-top:14px"></div>
       </div>
     </div>
@@ -239,7 +239,7 @@ textarea{min-height:110px;resize:vertical}
   </div>
 </section>
 </main>
-<footer class="foot"><b>ADLY</b>An automated pre-check against common advertising rules. It is not legal advice; have a lawyer confirm high-risk campaigns.</footer>
+<footer class="foot"><b>ADLY</b>Your submissions are private to your account: other people using ADLY cannot see them.<br>An automated pre-check against common advertising rules. It is not legal advice; have a lawyer confirm high-risk campaigns.</footer>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -429,13 +429,13 @@ const overall = ad => worst(ad.countries.map(c => levelOf(allItems(ad, c))));
 const allItems = (ad, c) => [...(ad.results?.[c]||[]), ...(ad.ai?.countries?.[c]||[])].sort((a,b) => RANK[b.level]-RANK[a.level]);
 
 /* ---------- storage: shared db when hosted, browser storage otherwise ---------- */
-let ads = [], aiRunning = new Set(), db = null, sample = null, aiImages = false;
+let ads = [], aiRunning = new Set(), db = null, myAds = null, sample = null, aiImages = false;
 const LS = 'adly.ads.v1';
 function loadLocal(){ try { ads = JSON.parse(localStorage.getItem(LS)||'[]'); } catch { ads = []; } }
 function saveLocal(){ try { localStorage.setItem(LS, JSON.stringify(ads)); } catch {} }
 async function saveAd(ad){
   const i = ads.findIndex(a => a.id===ad.id); if (i>=0) ads[i]=ad; else ads.unshift(ad);
-  if (db) { try { await db.collection('ads').doc(ad.id).set(ad); } catch(e) { toast('Could not save to shared storage: '+(e.message||e)); } }
+  if (db) { try { await myAds.doc(ad.id).set(ad); } catch(e) { toast('Could not save: '+(e.message||e)); } }
   else saveLocal();
   renderAll();
 }
@@ -446,7 +446,7 @@ async function removeAds(ids){
   ads = ads.filter(a => !ids.includes(a.id));
   if (ids.includes(sel)) sel = null;
   if (current && ids.includes(current.id)) { current = null; if (editing && ids.includes(editing)) clearForm(); }
-  if (db) { for (const id of ids) { try { await db.collection('ads').doc(id).delete(); } catch(e) { toast('Could not remove from shared storage: '+(e.message||e)); } } }
+  if (db) { for (const id of ids) { try { await myAds.doc(id).delete(); } catch(e) { toast('Could not remove: '+(e.message||e)); } } }
   else saveLocal();
   renderAll(); renderDetail();
   toast(gone.length===1 ? 'Removed “'+gone[0].title+'”.' : 'Removed '+gone.length+' judged submissions.', ['Undo', async () => { for (const a of gone) await saveAd(a); renderDetail(); toast('Restored.'); }]);
@@ -662,10 +662,21 @@ show(/company/.test(location.hash)?'company':'creator'); renderAll();
 /* ---------- hosted capabilities ---------- */
 if (window.claude?.use){
   claude.use('sample').then(async s => { if (!s) return; sample = s; try { aiImages = !!(await s.limits())?.images; } catch {} renderAll(); }).catch(()=>{});
-  claude.use('db').then(d => {
-    if (!d) return; db = d;
-    const timer = setTimeout(() => toast('Shared queue is slow to load; showing this browser’s copy.'), 10000);
-    db.collection('ads').onSnapshot(snap => {
+  /* Each signed-in person gets a private folder (data/users/<their id>): nobody else, not even the owner, can read it.
+     No password: claude.ai's own sign-in says who is viewing. */
+  Promise.all([claude.use('db'), claude.use('user')]).then(async ([d, u]) => {
+    const uid = d && u ? await u.id() : null;
+    if (!uid) return;                       // signed out or unavailable: keep this browser's private copy
+    db = d; myAds = db.collection('data/users/'+uid);
+    // One-time move: ads saved in the old shared list before privacy was added belong to the owner, who alone could open the page.
+    try {
+      if (await u.isOwner()) {
+        const old = await db.collection('ads').get();
+        for (const doc of old.docs) { await myAds.doc(doc.id).set({...doc.data()}); await db.collection('ads').doc(doc.id).delete(); }
+      }
+    } catch {}
+    const timer = setTimeout(() => toast('Your submissions are slow to load; showing this browser’s copy.'), 10000);
+    myAds.onSnapshot(snap => {
       clearTimeout(timer);
       const remote = snap.docs.map(x => x.data());
       if (remote.length || !snap.metadata?.fromCache) ads = remote.map(a => ({...a})).sort((a,b) => b.updated-a.updated);
